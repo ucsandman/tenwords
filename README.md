@@ -30,8 +30,8 @@ for that provider; everything else has a default.
 | --- | --- | --- | --- |
 | `anthropic` (default) | `ANTHROPIC_API_KEY` | `claude-haiku-4-5-20251001` | api.anthropic.com |
 | `openai` | `OPENAI_API_KEY` | `gpt-6-luna` | api.openai.com |
-| `deepseek` | `DEEPSEEK_API_KEY` | `deepseek-chat` | api.deepseek.com |
-| `kimi` | `MOONSHOT_API_KEY` | `kimi-k2-0905-preview` | api.moonshot.ai |
+| `deepseek` | `DEEPSEEK_API_KEY` | `deepseek-flash` | api.deepseek.com |
+| `kimi` | `MOONSHOT_API_KEY` | `kimi-k3.2-flash` | api.moonshot.ai |
 | `custom` | `PROVIDER_API_KEY` | none — set `MODEL` | your `BASE_URL` |
 
 `MODEL` overrides the default model for any provider. `BASE_URL` applies to

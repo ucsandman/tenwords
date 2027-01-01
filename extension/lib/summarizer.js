@@ -47,6 +47,7 @@ async function call(client, prompt) {
     model: client.model ?? MODEL,
     [tokenParam]: 16384,
     messages: [{ role: 'user', content: prompt }],
+    ...client.params,
   })
   if (hitTokenCeiling(dialect, response)) {
     throw new Error('document too large for one batch — try a shorter page')
