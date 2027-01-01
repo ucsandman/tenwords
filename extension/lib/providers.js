@@ -17,7 +17,10 @@ export const PROVIDERS = {
     label: 'OpenAI',
     dialect: 'openai',
     baseUrl: 'https://api.openai.com/v1',
-    defaultModel: 'gpt-5-mini',
+    defaultModel: 'gpt-6-luna',
+    // Earlier defaults OpenAI has shut down. The options page saves the model
+    // name it shows, so people who never picked a model still have these stored.
+    retiredModels: ['gpt-5-mini', 'gpt-5-mini-2025-08-07'],
     tokenParam: 'max_completion_tokens',
     keyVar: 'OPENAI_API_KEY',
   },
@@ -50,6 +53,14 @@ export const PROVIDERS = {
 export const DEFAULT_PROVIDER = 'anthropic'
 export const PROVIDER_IDS = Object.keys(PROVIDERS)
 
+// The model to call: what was chosen, or the preset default when nothing was
+// chosen or the choice is an earlier default the provider has shut down.
+export function currentModel(id, model = '') {
+  const name = model.trim()
+  const { defaultModel, retiredModels = [] } = PROVIDERS[id]
+  return !name || retiredModels.includes(name) ? defaultModel : name
+}
+
 // Turns loose settings (env vars or extension storage) into one config object.
 // Throws with the exact field to fix rather than guessing a fallback.
 export function resolveProvider({ provider, model, baseUrl, apiKey } = {}) {
@@ -62,7 +73,7 @@ export function resolveProvider({ provider, model, baseUrl, apiKey } = {}) {
   if (!url) {
     throw new Error('provider "custom" needs a base URL (BASE_URL in .env, or the Base URL field in options)')
   }
-  const name = (model || preset.defaultModel).trim()
+  const name = currentModel(id, model || '')
   if (!name) {
     throw new Error('provider "custom" needs a model name (MODEL in .env, or the Model field in options)')
   }
