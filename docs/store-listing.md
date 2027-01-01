@@ -1,7 +1,7 @@
 # Chrome Web Store listing — TenWords
 
-Everything needed to submit `dist/tenwords-0.4.1.zip` (rebuild any time with
-`powershell Compress-Archive -Path extension\* -DestinationPath dist\tenwords-0.4.1.zip -Force`).
+Everything needed to submit `dist/tenwords-0.4.2.zip` (rebuild any time with
+`powershell Compress-Archive -Path extension\* -DestinationPath dist\tenwords-0.4.2.zip -Force`).
 
 ## Listing fields
 
@@ -89,7 +89,7 @@ returns data (JSON text), not code.
 
 1. Create/log into the developer account at
    https://chrome.google.com/webstore/devconsole ($5 one-time fee).
-2. New item → upload `dist/tenwords-0.4.1.zip`.
+2. New item → upload `dist/tenwords-0.4.2.zip`.
 3. Paste the listing fields above; upload the three screenshots.
 4. Privacy tab: fill in the single purpose, justifications, and data
    disclosures above; set the privacy policy URL.

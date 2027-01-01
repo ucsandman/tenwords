@@ -4,6 +4,10 @@
 // body and reads the response per dialect, so the exactly-ten-words
 // enforcement wraps every provider identically.
 
+// retiredModels: earlier defaults the provider has shut down. The options page
+// saves the model name it shows, so people who never picked a model still have
+// these stored. defaultParams: request settings for the default model only,
+// because a model someone typed in may refuse them.
 export const PROVIDERS = {
   anthropic: {
     label: 'Anthropic',
@@ -18,8 +22,6 @@ export const PROVIDERS = {
     dialect: 'openai',
     baseUrl: 'https://api.openai.com/v1',
     defaultModel: 'gpt-6-luna',
-    // Earlier defaults OpenAI has shut down. The options page saves the model
-    // name it shows, so people who never picked a model still have these stored.
     retiredModels: ['gpt-5-mini', 'gpt-5-mini-2025-08-07'],
     tokenParam: 'max_completion_tokens',
     keyVar: 'OPENAI_API_KEY',
@@ -28,7 +30,10 @@ export const PROVIDERS = {
     label: 'DeepSeek',
     dialect: 'openai',
     baseUrl: 'https://api.deepseek.com',
-    defaultModel: 'deepseek-chat',
+    defaultModel: 'deepseek-flash',
+    retiredModels: ['deepseek-chat'],
+    // It thinks by default, which is slow and spends the token cap.
+    defaultParams: { thinking: { type: 'disabled' } },
     tokenParam: 'max_tokens',
     keyVar: 'DEEPSEEK_API_KEY',
   },
@@ -36,8 +41,11 @@ export const PROVIDERS = {
     label: 'Kimi',
     dialect: 'openai',
     baseUrl: 'https://api.moonshot.ai/v1',
-    defaultModel: 'kimi-k2-0905-preview',
-    tokenParam: 'max_tokens',
+    defaultModel: 'kimi-k3.2-flash',
+    retiredModels: ['kimi-k2-0905-preview'],
+    // It always thinks, at full effort unless told otherwise.
+    defaultParams: { reasoning_effort: 'low' },
+    tokenParam: 'max_completion_tokens',
     keyVar: 'MOONSHOT_API_KEY',
   },
   custom: {
@@ -85,6 +93,7 @@ export function resolveProvider({ provider, model, baseUrl, apiKey } = {}) {
     tokenParam: preset.tokenParam,
     baseUrl: url,
     model: name,
+    params: name === preset.defaultModel ? { ...preset.defaultParams } : {},
     apiKey: apiKey || '',
   }
 }
@@ -115,6 +124,7 @@ export function createClient(config, { fetch: fetchImpl, keyHelp = '' } = {}) {
     dialect: config.dialect,
     model: config.model,
     tokenParam: config.tokenParam,
+    params: config.params,
     messages: {
       create: async body => {
         const res = await send(endpoint(config), {

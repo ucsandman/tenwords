@@ -36,10 +36,36 @@ test('resolveProvider defaults to anthropic with its model and key var', () => {
 })
 
 test('resolveProvider fills preset defaults and honours a model override', () => {
-  assert.equal(resolveProvider({ provider: 'deepseek' }).model, 'deepseek-chat')
+  assert.equal(resolveProvider({ provider: 'deepseek' }).model, 'deepseek-flash')
   assert.equal(resolveProvider({ provider: 'kimi' }).keyVar, 'MOONSHOT_API_KEY')
   assert.equal(resolveProvider({ provider: 'openai' }).tokenParam, 'max_completion_tokens')
   assert.equal(resolveProvider({ provider: 'openai', model: 'gpt-5' }).model, 'gpt-5')
+})
+
+test('saved DeepSeek and Kimi defaults that were shut down move to the current ones', () => {
+  assert.equal(resolveProvider({ provider: 'deepseek', model: 'deepseek-chat' }).model, 'deepseek-flash')
+  assert.equal(resolveProvider({ provider: 'kimi', model: 'kimi-k2-0905-preview' }).model, 'kimi-k3.2-flash')
+})
+
+test('the default model gets its own request settings, a typed model does not', async () => {
+  const sent = async settings => {
+    const { calls, fetchImpl } = recordingFetch(okResponse({
+      choices: [{ message: { content: JSON.stringify({ tldr: TEN, summaries: BLOCKS.map(b => ({ id: b.id, words: TEN.split(' ') })) }) } }],
+    }))
+    await summarizeBlocks(BLOCKS, createClient(resolveProvider({ apiKey: 'k', ...settings }), { fetch: fetchImpl }))
+    const { messages, ...rest } = calls[0].body
+    return rest
+  }
+  assert.deepEqual(await sent({ provider: 'deepseek' }), {
+    model: 'deepseek-flash', max_tokens: 16384, thinking: { type: 'disabled' },
+  })
+  assert.deepEqual(await sent({ provider: 'kimi' }), {
+    model: 'kimi-k3.2-flash', max_completion_tokens: 16384, reasoning_effort: 'low',
+  })
+  assert.deepEqual(await sent({ provider: 'deepseek', model: 'deepseek-v4-pro' }), {
+    model: 'deepseek-v4-pro', max_tokens: 16384,
+  })
+  assert.deepEqual(await sent({ provider: 'openai' }), { model: 'gpt-6-luna', max_completion_tokens: 16384 })
 })
 
 test('a saved OpenAI default that was shut down moves to the current one', () => {
@@ -169,7 +195,7 @@ test('openai dialect: deepseek keeps max_tokens', async () => {
     summaries: [{ id: 'p0', words: TEN.split(' ') }, { id: 'p1', words: TEN.split(' ') }],
   })
   await summarizeBlocks(BLOCKS, client)
-  assert.equal(client.calls[0].model, 'deepseek-chat')
+  assert.equal(client.calls[0].model, 'deepseek-flash')
   assert.equal(client.calls[0].max_tokens, 16384)
   assert.equal(client.calls[0].max_completion_tokens, undefined)
 })
