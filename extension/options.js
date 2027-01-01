@@ -19,13 +19,28 @@ function showProvider(id, { model = '', baseUrl = '' } = {}) {
     : `Calls ${PROVIDERS[id].baseUrl}`
 }
 
+// A saved key belongs to the provider it was saved for, and for a custom
+// endpoint to that base URL. Anywhere else the key has to be pasted again.
+function savedKeyFits(config) {
+  return config.provider === saved.provider
+    && (config.provider !== 'custom' || config.baseUrl === saved.baseUrl)
+}
+
 function formConfig() {
-  return resolveProvider({
+  const config = resolveProvider({
     provider: $('provider').value,
     model: $('model').value.trim(),
     baseUrl: $('baseUrl').value.trim(),
-    apiKey: $('key').value.trim() || saved.apiKey,
+    apiKey: $('key').value.trim(),
   })
+  if (!config.apiKey && savedKeyFits(config)) config.apiKey = saved.apiKey
+  return config
+}
+
+function missingKeyMessage(config, otherwise) {
+  return saved.apiKey
+    ? `Paste a key for ${config.provider === 'custom' ? config.baseUrl : config.label}. The saved key is for ${saved.provider === 'custom' ? saved.baseUrl : PROVIDERS[saved.provider].label}.`
+    : otherwise
 }
 
 // Custom endpoints are not in the manifest, so ask for that one origin.
@@ -52,7 +67,7 @@ $('save').addEventListener('click', async () => {
   } catch (err) {
     return setStatus(err.message, true)
   }
-  if (!config.apiKey) return setStatus('Paste a key first, or use Remove key.', true)
+  if (!config.apiKey) return setStatus(missingKeyMessage(config, 'Paste a key first, or use Remove key.'), true)
   if (config.provider === 'custom' && !(await grantCustomOrigin(config.baseUrl))) return
   saved = {
     provider: config.provider,
@@ -80,7 +95,7 @@ $('verify').addEventListener('click', async () => {
   } catch (err) {
     return setStatus(err.message, true)
   }
-  if (!config.apiKey) return setStatus('No key to verify.', true)
+  if (!config.apiKey) return setStatus(missingKeyMessage(config, 'No key to verify.'), true)
   if (config.provider === 'custom' && !(await grantCustomOrigin(config.baseUrl))) return
   setStatus('Checking…')
   try {
