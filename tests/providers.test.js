@@ -42,6 +42,20 @@ test('resolveProvider fills preset defaults and honours a model override', () =>
   assert.equal(resolveProvider({ provider: 'openai', model: 'gpt-5' }).model, 'gpt-5')
 })
 
+test('a saved OpenAI default that was shut down moves to the current one', () => {
+  for (const model of ['gpt-5-mini', ' gpt-5-mini ', 'gpt-5-mini-2025-08-07']) {
+    assert.equal(resolveProvider({ provider: 'openai', model }).model, 'gpt-6-luna')
+  }
+  // Only OpenAI shut it down; a custom endpoint may still serve that name.
+  assert.equal(
+    resolveProvider({ provider: 'custom', baseUrl: 'http://x/v1', model: 'gpt-5-mini' }).model,
+    'gpt-5-mini',
+  )
+  for (const [id, preset] of Object.entries(PROVIDERS)) {
+    assert.ok(!(preset.retiredModels ?? []).includes(preset.defaultModel), `${id} default is not retired`)
+  }
+})
+
 test('resolveProvider rejects an unknown provider by name', () => {
   assert.throws(() => resolveProvider({ provider: 'llamaz' }), /unknown provider "llamaz"/)
 })
@@ -143,7 +157,7 @@ test('openai dialect: the request uses the provider model and token param', asyn
     summaries: [{ id: 'p0', words: TEN.split(' ') }, { id: 'p1', words: TEN.split(' ') }],
   })
   await summarizeBlocks(BLOCKS, client)
-  assert.equal(client.calls[0].model, 'gpt-5-mini')
+  assert.equal(client.calls[0].model, 'gpt-6-luna')
   assert.equal(client.calls[0].max_completion_tokens, 16384)
   assert.equal(client.calls[0].max_tokens, undefined)
 })
@@ -177,7 +191,7 @@ test('openai dialect: offenders get the same retry and deterministic fix', async
 test('openai dialect: a length finish_reason is a clear too-large error', async () => {
   const client = {
     dialect: 'openai',
-    model: 'gpt-5-mini',
+    model: 'gpt-6-luna',
     tokenParam: 'max_completion_tokens',
     messages: {
       create: async () => ({ choices: [{ finish_reason: 'length', message: { content: '{}' } }] }),

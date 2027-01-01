@@ -1,4 +1,4 @@
-import { DEFAULT_PROVIDER, PROVIDERS, PROVIDER_IDS, authHeaders, resolveProvider } from './lib/providers.js'
+import { DEFAULT_PROVIDER, PROVIDERS, PROVIDER_IDS, authHeaders, currentModel, resolveProvider } from './lib/providers.js'
 import { loadSettings, saveSettings } from './config.js'
 
 const $ = id => document.getElementById(id)
@@ -11,7 +11,7 @@ function setStatus(msg, isError = false) {
 }
 
 function showProvider(id, { model = '', baseUrl = '' } = {}) {
-  $('model').value = model || PROVIDERS[id].defaultModel
+  $('model').value = currentModel(id, model)
   $('baseUrl').value = baseUrl
   $('base-row').hidden = id !== 'custom'
   $('endpoint-hint').textContent = id === 'custom'
