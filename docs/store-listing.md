@@ -1,7 +1,7 @@
 # Chrome Web Store listing — TenWords
 
-Everything needed to submit `dist/tenwords-0.4.2.zip` (rebuild any time with
-`powershell Compress-Archive -Path extension\* -DestinationPath dist\tenwords-0.4.2.zip -Force`).
+Everything needed to submit `dist/tenwords-0.4.3.zip` (rebuild any time with
+`powershell Compress-Archive -Path extension\* -DestinationPath dist\tenwords-0.4.3.zip -Force`).
 
 ## Listing fields
 
@@ -87,11 +87,14 @@ returns data (JSON text), not code.
 
 ## Submission steps
 
-1. Create/log into the developer account at
-   https://chrome.google.com/webstore/devconsole ($5 one-time fee).
-2. New item → upload `dist/tenwords-0.4.2.zip`.
-3. Paste the listing fields above; upload the three screenshots.
-4. Privacy tab: fill in the single purpose, justifications, and data
-   disclosures above; set the privacy policy URL.
-5. Distribution: Public, all regions. Submit for review (typically 1-3
-   days for a first extension).
+TenWords is already in the store, so upload to the existing item. "New item"
+would create a second listing.
+
+1. Log into https://chrome.google.com/webstore/devconsole and open TenWords.
+2. Package tab, **Upload New Package**, pick `dist/tenwords-0.4.3.zip`. The
+   version must be higher than the one in the store.
+3. Change the listing, screenshots, or privacy answers only if the text above
+   changed. A new package does not change them.
+4. **Submit for Review**. The current version stays live until the new one is
+   approved, and then the new one publishes by itself unless you untick that in
+   the dialog.
